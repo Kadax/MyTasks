@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MyTaskApp.Pages.SettingsPage"
+             Title="Настройки">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14">
+
+            <Label x:Name="UserLabel" FontSize="16" FontAttributes="Bold" />
+
+            <Border StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    Background="{AppThemeBinding Light=#F0F0F0, Dark=#2A2A2A}"
+                    Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Адрес сервера (API)" FontAttributes="Bold" />
+                    <Entry x:Name="BaseUrlEntry" Placeholder="http://10.0.2.2:5070" />
+                    <Button Text="Сохранить адрес" Clicked="OnSaveUrlClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    Background="{AppThemeBinding Light=#F0F0F0, Dark=#2A2A2A}"
+                    Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Смена пароля" FontAttributes="Bold" />
+                    <Entry x:Name="OldPassEntry" Placeholder="Текущий пароль" IsPassword="True" />
+                    <Entry x:Name="NewPassEntry" Placeholder="Новый пароль" IsPassword="True" />
+                    <Button Text="Сменить пароль" Clicked="OnChangePassClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Выйти" BackgroundColor="#F44336" TextColor="White" Clicked="OnLogoutClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

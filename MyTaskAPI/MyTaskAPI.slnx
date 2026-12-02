@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../MyTaskApp/MyTaskApp.csproj" />
   <Project Path="MyTaskAPI.csproj" />
 </Solution>

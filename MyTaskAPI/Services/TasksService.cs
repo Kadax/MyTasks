@@ -151,7 +151,7 @@ namespace MyTaskAPI.Services
 
             statuses = await _context.TaskStatuses.ToListAsync();
 
-            statuses = statuses.OrderBy(i => i.orderNumber).ToList();
+            statuses = statuses.OrderByDescending(i => i.orderNumber).ToList();
 
             return statuses;
         }

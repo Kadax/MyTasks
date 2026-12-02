@@ -55,9 +55,7 @@ namespace MyTaskAPI.Model
                     .WithOne(e => e.Role)
                     .HasForeignKey(ur => ur.RoleId)
                     .IsRequired();
-            });
-
-           
+            });                                                         
 
             modelBuilder.Entity<Status>().HasData(
                 new Status { id = 1, name= "To Do",  createAt= new DateTime(), updateAt= new DateTime() },
