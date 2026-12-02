@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MyTaskAPI.Model;
+using MyTaskAPI.Model.Reports;
 using MyTaskAPI.Model.Tasks;
 using System.Net.NetworkInformation;
 using System.Security.Claims;
@@ -281,6 +282,105 @@ namespace MyTaskAPI.Services
 
             return s;
 
+        }
+
+        public async Task<List<TaskReportItemDTO>> GetTaskReport(ReportFilterDTO filter)
+        {
+            if (filter.periodStart is null)
+            {
+                throw new ArgumentException("periodStart is required");
+            }
+
+            var periodStart = filter.periodStart.Value;
+            var periodEnd = filter.periodEnd ?? DateTime.Now;
+
+            // Если передана только дата (время 00:00), включаем весь последний день.
+            var endExclusive = filter.periodEnd.HasValue && periodEnd.TimeOfDay == TimeSpan.Zero
+                ? periodEnd.Date.AddDays(1)
+                : (DateTime?)null;
+
+            var effectiveEnd = endExclusive ?? periodEnd;
+            if (effectiveEnd <= periodStart)
+            {
+                throw new ArgumentException("periodEnd must be greater than periodStart");
+            }
+
+            var query = _context.Tasks.AsNoTracking();
+
+            if (!filter.includeArchived)
+            {
+                query = query.Where(t => t.isArchive != true);
+            }
+
+            var statusIds = filter.statusIds;
+            if (statusIds is { Count: > 0 })
+            {
+                query = query.Where(t => statusIds.Contains(t.statusId));
+            }
+
+            var typeIds = filter.typeIds;
+            if (typeIds is { Count: > 0 })
+            {
+                query = query.Where(t => t.taskTypesId.HasValue && typeIds.Contains(t.taskTypesId.Value));
+            }
+
+            if (filter.isFixed.HasValue)
+            {
+                query = query.Where(t => t.isFixed == filter.isFixed.Value);
+            }
+
+            var tasks = await query
+                .Include(t => t.executor)
+                .Include(t => t.TypeTask)
+                .OrderBy(t => t.id)
+                .ToListAsync();
+
+            var taskIds = tasks.Select(t => t.id).ToList();
+            var timeSpentsByTask = new Dictionary<int, List<TimeSpentReportItemDTO>>();
+
+            if (taskIds.Count > 0)
+            {
+                var timeQuery = _context.TimeSpents
+                    .AsNoTracking()
+                    .Where(ts => taskIds.Contains(ts.taskId) && ts.createAt >= periodStart);
+
+                if (endExclusive.HasValue)
+                {
+                    timeQuery = timeQuery.Where(ts => ts.createAt < endExclusive.Value);
+                }
+                else
+                {
+                    timeQuery = timeQuery.Where(ts => ts.createAt <= periodEnd);
+                }
+
+                var timeSpents = await timeQuery
+                    .OrderBy(ts => ts.createAt)
+                    .Select(ts => new
+                    {
+                        ts.taskId,
+                        ts.createAt,
+                        ts.time
+                    })
+                    .ToListAsync();
+
+                timeSpentsByTask = timeSpents
+                    .GroupBy(ts => ts.taskId)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.Select(ts => new TimeSpentReportItemDTO
+                        {
+                            date = ts.createAt,
+                            timeSpent = ts.time
+                        }).ToList());
+            }
+
+            return tasks.Select(t => new TaskReportItemDTO
+            {
+                task = t,
+                timeSpents = timeSpentsByTask.TryGetValue(t.id, out var items)
+                    ? items
+                    : new List<TimeSpentReportItemDTO>()
+            }).ToList();
         }
 
     }

@@ -1,4 +1,5 @@
-﻿using MyTaskAPI.Model.Tasks;
+﻿using MyTaskAPI.Model.Reports;
+using MyTaskAPI.Model.Tasks;
 
 namespace MyTaskAPI.Services
 {
@@ -22,6 +23,8 @@ namespace MyTaskAPI.Services
 
         Task<List<ExecutorTask>> GetExecutor();
         Task<ExecutorTask> SaveExecutor(ExecutorTask ex);
+
+        Task<List<TaskReportItemDTO>> GetTaskReport(ReportFilterDTO filter);
 
     }
 
