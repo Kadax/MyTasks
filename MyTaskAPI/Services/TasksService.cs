@@ -342,6 +342,7 @@ namespace MyTaskAPI.Services
             existing.taskTypesId = template.taskTypesId;
             existing.isFixed = template.isFixed;
             existing.isArchive = template.isArchive;
+            existing.RecurrenceInterva = template.RecurrenceInterva;
 
             await _context.SaveChangesAsync();
 

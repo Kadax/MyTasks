@@ -33,6 +33,8 @@ namespace MyTaskAPI.Model.Tasks
 
         public bool? isFixed { set; get; }
 
+        public int RecurrenceInterva { set; get; }
+
         //[Required]
         public string? autorId { set; get; }
 

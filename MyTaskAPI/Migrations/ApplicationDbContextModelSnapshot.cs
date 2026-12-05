@@ -394,6 +394,9 @@ namespace MyTaskAPI.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("id"));
 
+                    b.Property<int>("RecurrenceInterva")
+                        .HasColumnType("integer");
+
                     b.Property<string>("autorId")
                         .HasColumnType("text");
 
