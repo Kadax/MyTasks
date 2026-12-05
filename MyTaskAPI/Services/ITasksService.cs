@@ -25,6 +25,11 @@ namespace MyTaskAPI.Services
         Task<List<ExecutorTask>> GetExecutor();
         Task<ExecutorTask> SaveExecutor(ExecutorTask ex);
 
+        Task<List<TaskTemplate>> GetTemplates(bool includeArchived = false);
+        Task<TaskTemplate?> GetTemplateById(int id);
+        Task<TaskTemplate> CreateTemplate(TaskTemplate template);
+        Task<TaskTemplate?> UpdateTemplate(TaskTemplate template);
+
         Task<List<TaskReportItemDTO>> GetTaskReport(ReportFilterDTO filter);
 
     }

@@ -285,6 +285,69 @@ namespace MyTaskAPI.Services
 
         }
 
+        public async Task<List<TaskTemplate>> GetTemplates(bool includeArchived = false)
+        {
+            var query = _context.Template.AsNoTracking();
+
+            if (!includeArchived)
+            {
+                query = query.Where(t => t.isArchive != true);
+            }
+
+            return await query.OrderBy(t => t.id).ToListAsync();
+        }
+
+        public async Task<TaskTemplate?> GetTemplateById(int id)
+        {
+            return await _context.Template.FindAsync(id);
+        }
+
+        public async Task<TaskTemplate> CreateTemplate(TaskTemplate template)
+        {
+            var userid = _httpContextAccessor.HttpContext?.User?
+                .Claims.FirstOrDefault(i => i.Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier")?.Value;
+
+            template.id = 0;
+            template.autorId = userid;
+            template.modifiedId = userid;
+            template.createAt = DateTime.Now;
+            template.updateAt = DateTime.Now;
+
+            _context.Template.Add(template);
+            await _context.SaveChangesAsync();
+
+            return template;
+        }
+
+        public async Task<TaskTemplate?> UpdateTemplate(TaskTemplate template)
+        {
+            var existing = await _context.Template.FindAsync(template.id);
+            if (existing == null)
+            {
+                return null;
+            }
+
+            var userid = _httpContextAccessor.HttpContext?.User?
+                .Claims.FirstOrDefault(i => i.Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier")?.Value;
+
+            existing.modifiedId = userid;
+            existing.updateAt = DateTime.Now;
+
+            existing.title = template.title;
+            existing.description = template.description;
+            existing.deadlineDays = template.deadlineDays;
+            existing.plannedTime = template.plannedTime;
+            existing.statusId = template.statusId;
+            existing.executorId = template.executorId;
+            existing.taskTypesId = template.taskTypesId;
+            existing.isFixed = template.isFixed;
+            existing.isArchive = template.isArchive;
+
+            await _context.SaveChangesAsync();
+
+            return existing;
+        }
+
         public async Task<List<TaskReportItemDTO>> GetTaskReport(ReportFilterDTO filter)
         {
             if (filter.periodStart is null)

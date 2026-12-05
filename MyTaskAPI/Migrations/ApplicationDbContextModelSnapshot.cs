@@ -386,6 +386,69 @@ namespace MyTaskAPI.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MyTaskAPI.Model.Tasks.TaskTemplate", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("id"));
+
+                    b.Property<string>("autorId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("createAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("deadlineDays")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("description")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("executorId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("isArchive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool?>("isFixed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("modifiedId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("plannedTime")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("statusId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("taskTypesId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("updateAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("autorId");
+
+                    b.HasIndex("executorId");
+
+                    b.HasIndex("modifiedId");
+
+                    b.HasIndex("statusId");
+
+                    b.HasIndex("taskTypesId");
+
+                    b.ToTable("Template");
+                });
+
             modelBuilder.Entity("MyTaskAPI.Model.Tasks.TimeSpent", b =>
                 {
                     b.Property<int>("id")
@@ -510,6 +573,41 @@ namespace MyTaskAPI.Migrations
                 });
 
             modelBuilder.Entity("MyTaskAPI.Model.Tasks.MyTask", b =>
+                {
+                    b.HasOne("MyTaskAPI.Model.ApplicationUser", "autor")
+                        .WithMany()
+                        .HasForeignKey("autorId");
+
+                    b.HasOne("MyTaskAPI.Model.Tasks.ExecutorTask", "executor")
+                        .WithMany()
+                        .HasForeignKey("executorId");
+
+                    b.HasOne("MyTaskAPI.Model.ApplicationUser", "modified")
+                        .WithMany()
+                        .HasForeignKey("modifiedId");
+
+                    b.HasOne("MyTaskAPI.Model.Tasks.Status", "status")
+                        .WithMany()
+                        .HasForeignKey("statusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyTaskAPI.Model.Tasks.TypeTask", "TypeTask")
+                        .WithMany()
+                        .HasForeignKey("taskTypesId");
+
+                    b.Navigation("TypeTask");
+
+                    b.Navigation("autor");
+
+                    b.Navigation("executor");
+
+                    b.Navigation("modified");
+
+                    b.Navigation("status");
+                });
+
+            modelBuilder.Entity("MyTaskAPI.Model.Tasks.TaskTemplate", b =>
                 {
                     b.HasOne("MyTaskAPI.Model.ApplicationUser", "autor")
                         .WithMany()
