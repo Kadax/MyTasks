@@ -1,4 +1,5 @@
-﻿using MyTaskAPI.Model.Reports;
+﻿using MyTaskAPI.DTO;
+using MyTaskAPI.Model.Reports;
 using MyTaskAPI.Model.Tasks;
 
 namespace MyTaskAPI.Services

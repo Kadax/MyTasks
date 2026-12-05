@@ -3,9 +3,10 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { MyTask, Status, TypeTask } from '../models/task.model';
 import { HttpClient } from '@angular/common/http';
 import { TimeSpentDTO } from '../models/TimeSpentDTO';
-import { error } from 'console';
 import { AppSettings } from '../../app.settings';
 import { Executor } from '../models/Executor';
+import { ReportFilterDTO } from '../models/ReportFilterDTO';
+import { TaskReportItemDTO } from '../models/TaskReportItemDTO';
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
@@ -130,6 +131,13 @@ export class TaskService {
 
   getTypeTaskColor(typeId: number | null | undefined){
     return this.types.find(i=>i.id == typeId)?.color;
+  }
+
+  GetReport(filter: ReportFilterDTO) {
+    return this.http.post<TaskReportItemDTO[]>(
+      AppSettings.env_vars.API_URL + 'Reports',
+      filter,
+    );
   }
 
   AddTime(taskId: number, time: number){

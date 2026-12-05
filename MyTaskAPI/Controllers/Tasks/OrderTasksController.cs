@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using MyTaskAPI.Model.Tasks;
+using MyTaskAPI.DTO;
 using MyTaskAPI.Services;
 
 namespace MyTaskAPI.Controllers.Tasks

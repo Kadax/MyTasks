@@ -34,6 +34,8 @@ namespace MyTaskAPI.Model
 
         public DbSet<TypeTask> TypeTasks { set; get; }
 
+        public DbSet<TaskTemplate> Template { set; get; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

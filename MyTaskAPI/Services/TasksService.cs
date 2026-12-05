@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MyTaskAPI.DTO;
 using MyTaskAPI.Model;
 using MyTaskAPI.Model.Reports;
 using MyTaskAPI.Model.Tasks;

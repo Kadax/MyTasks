@@ -1,110 +1,126 @@
-<!-- <div>
-  Доска задач
-</div> -->
-@if (this.taskService.haveFixedTasks()){
-  <div class="fixed-boadr">
-    @for (task of this.taskService.getFixedTasks(); track $index) {
-      <div class="fixed-board-card"
-            [style]="'background-color:'+this.taskService.getTypeTaskColor(task.taskTypesId)">
-            <span class="card-header" >
-              <div class="task-row type-task">
-                {{this.taskService.getTypeTaskName(task.taskTypesId)}}
-              </div>
-              <div  class="task-row">
-                <!-- <mat-icon matListIcon>drag_indicator</mat-icon> -->
-                <p class="task-number">
-                  #{{task.id}}.
-                </p>
-                <div class="task-title">
-                  {{task.title}}
-                </div>
-                <button matMiniFab aria-label="Изменение задачи" class="button-action"
-                  (click)="this.openTaskDialog(task)">
+<div class="workspace">
+  @if (taskService.haveFixedTasks()) {
+    <section class="pinned" aria-label="Закреплённые задачи">
+      <div class="pinned__label">pinned</div>
+
+      @for (task of taskService.getFixedTasks(); track task.id) {
+        <article
+          class="task-card task-card--pinned"
+          [style.--type-color]="taskService.getTypeTaskColor(task.taskTypesId)"
+        >
+          <div class="task-card__head">
+            <span class="task-card__id">#{{ task.id }}</span>
+            <h3 class="task-card__title">{{ task.title }}</h3>
+            <button
+              type="button"
+              class="icon-button"
+              (click)="openTaskDialog(task)"
+              [attr.aria-label]="'Редактировать задачу #' + task.id"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+          </div>
+
+          <div class="task-card__type">
+            {{ taskService.getTypeTaskName(task.taskTypesId) }}
+          </div>
+
+          @if (task.description) {
+            <p class="task-card__desc">{{ task.description }}</p>
+          }
+
+          <div class="task-card__meta">
+            <span>time {{ totalTime(task.totalTime) }}</span>
+          </div>
+
+          <div class="task-card__actions">
+            @for (minutes of quickTimes; track minutes) {
+              <button type="button" class="time-button" (click)="AddTime(task, minutes)">
+                +{{ timeLabel(minutes) }}
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  <div class="board" cdkDropListGroup>
+    @for (status of taskService.getStatuses(); track status.id) {
+      <section class="column">
+        <header class="column__header">
+          <div class="column__heading">
+            <span class="column__index">{{ $index + 1 }}</span>
+            <h2 class="column__title">{{ status.name }}</h2>
+          </div>
+
+          <div class="column__tools">
+            <span class="column__count">{{ tasksFor(status.id).length }}</span>
+            <button
+              type="button"
+              class="icon-button"
+              (click)="openTaskDialog(null)"
+              [attr.aria-label]="'Добавить задачу в ' + status.name"
+            >
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </header>
+
+        <div
+          cdkDropList
+          [id]="'status-' + status.id"
+          [cdkDropListData]="tasksFor(status.id)"
+          [cdkDropListConnectedTo]="statusKeys"
+          class="task-list"
+          (cdkDropListDropped)="drop($event, status.id)"
+        >
+          @for (task of tasksFor(status.id); track task.id) {
+            <article
+              class="task-card"
+              cdkDrag
+              [cdkDragData]="task"
+              [style.--type-color]="taskService.getTypeTaskColor(task.taskTypesId)"
+            >
+              <div class="task-card__head">
+                <span class="drag-handle" cdkDragHandle aria-hidden="true">⠿</span>
+                <span class="task-card__id">#{{ task.id }}</span>
+                <h3 class="task-card__title">{{ task.title }}</h3>
+                <button
+                  type="button"
+                  class="icon-button"
+                  (click)="openTaskDialog(task)"
+                  [attr.aria-label]="'Редактировать задачу #' + task.id"
+                >
                   <mat-icon>edit</mat-icon>
                 </button>
               </div>
-            </span>
-            @if (task.description){
-              <span class="card-body" matListItemLine >
-                  {{task.description}}
-              </span>
-            }
-            <div matListItemLine>
-              Total time: {{totalTime(task.totalTime)}}
-            </div>
-            <div matListItemLine class="card-time">
-              <mat-chip-set aria-label="Fish selection">
-                <mat-chip (click)="this.AddTime(task, 15)">15m</mat-chip>
-                <mat-chip (click)="this.AddTime(task, 60)">1h</mat-chip>
-                <mat-chip (click)="this.AddTime(task, 120)">2h</mat-chip>
-                <mat-chip (click)="this.AddTime(task, 240)">4h</mat-chip>
-              </mat-chip-set>
-            </div>
-      </div>
+
+              <div class="task-card__type">
+                {{ taskService.getTypeTaskName(task.taskTypesId) }}
+              </div>
+
+              @if (task.description) {
+                <p class="task-card__desc">{{ task.description }}</p>
+              }
+
+              <div class="task-card__meta">
+                <span>time {{ totalTime(task.totalTime) }}</span>
+              </div>
+
+              <div class="task-card__actions">
+                @for (minutes of quickTimes; track minutes) {
+                  <button type="button" class="time-button" (click)="AddTime(task, minutes)">
+                    +{{ timeLabel(minutes) }}
+                  </button>
+                }
+              </div>
+            </article>
+          } @empty {
+            <div class="empty-state">[ no tasks ]</div>
+          }
+        </div>
+      </section>
     }
   </div>
-}
-
-<div class="board" cdkDropListGroup>
-  <ng-container *ngFor="let status of this.taskService.getStatuses()" >
-    <mat-card class="column" [hidden]="status.isHidden">
-      <mat-card-header class="status">
-        <mat-card-title class="status-title">
-          <p>{{ status.name }}</p>
-          <button mat-button (click)="this.openTaskDialog(null)" class="add-button">
-            <mat-icon matListIcon>add</mat-icon>
-          </button>
-        </mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div cdkDropList
-             [cdkDropListData]="tasksByStatus.get(status.id)"
-             [cdkDropListConnectedTo]="statusKeys"
-             class="task-list"
-             (cdkDropListDropped)="drop($event, status.id)">
-
-          <mat-list>
-            <mat-list-item lines="3" *ngFor="let task of tasksByStatus.get(status.id); let i = index"
-                           cdkDrag
-                           [cdkDragData]="task"
-                           class="task-item"
-                           [style]="'background-color:'+this.taskService.getTypeTaskColor(task.taskTypesId)">
-
-                <span class="card-header" matListItemLine>
-                  <div  class="task-row">
-                    <!-- <mat-icon matListIcon>drag_indicator</mat-icon> -->
-                    <p class="task-number">
-                      #{{task.id}}.
-                    </p>
-                    <div class="task-title">
-                      {{task.title}}
-                    </div>
-                    <button matMiniFab aria-label="Изменение задачи" class="button-action"
-                     (click)="this.openTaskDialog(task)">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                  </div>
-                </span>
-                @if (task.description){
-                  <span class="card-body" matListItemLine >
-                      {{task.description}}
-                  </span>
-                }
-                <div matListItemLine>
-                  Total time: {{totalTime(task.totalTime)}}
-                </div>
-                <div matListItemLine class="card-time">
-                  <mat-chip-set aria-label="Fish selection">
-                    <mat-chip (click)="this.AddTime(task, 15)">15m</mat-chip>
-                    <mat-chip (click)="this.AddTime(task, 60)">1h</mat-chip>
-                    <mat-chip (click)="this.AddTime(task, 120)">2h</mat-chip>
-                    <mat-chip (click)="this.AddTime(task, 240)">4h</mat-chip>
-                  </mat-chip-set>
-                </div>
-            </mat-list-item>
-          </mat-list>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </ng-container>
 </div>

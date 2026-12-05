@@ -1,4 +1,4 @@
-﻿namespace MyTaskAPI.Model.Tasks
+﻿namespace MyTaskAPI.DTO
 {
     public class MyTaskOrderDTO
     {

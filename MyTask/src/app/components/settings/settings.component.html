@@ -1,145 +1,145 @@
-<div class="width-x">
+<div class="page">
+  <header class="page-header">
+    <div>
+      <div class="page-kicker">config</div>
+      <h1 class="page-title">settings</h1>
+    </div>
 
-  <mat-tab-group>
-
-     <mat-tab label="Исполнители" class="tab">
-        <mat-list class="list">
-          <div mat-subheader>Исполнители</div>
-          @for (executor of this.taskService.executors; track executor) {
-            <mat-list-item>
-                <mat-icon matListItemIcon>account_circle</mat-icon>
-                <div matListItemTitle>
-                  <mat-form-field class="width">
-                    <input type="text" matInput [(ngModel)]="executor.name">
-                  </mat-form-field>
-                </div>
-                <div matListItemLine>{{executor.updateAt | date}}</div>
-                <div matListItemMeta>
-                  <button matButton="filled" (click)="this.saveEx(executor)">
-                    Сохранить
-                  </button>
-                </div>
-            </mat-list-item>
-          }
-        </mat-list>
-      <div class="card-action">
-        <button matButton="tonal" (click)="this.addEx()">
-          Добавить
-        </button>
-      </div>
-
-
-
-
-     </mat-tab>
-
-    <mat-tab label="Статусы задач" class="tab">
-
-      @for(state of this.taskService.statuses; track $index){
-        <div class="card-row">
-          <p class="card-title">
-            {{state.name}}
-          </p>
-          <div class="card-prop">
-            <mat-form-field class="card-prop-width">
-              <label for="title">Название</label>
-              <input type="text" id="title" matInput [(ngModel)]="state.name">
-            </mat-form-field>
-          </div>
-          <div class="card-prop">
-            <mat-form-field class="card-prop-width">
-              <label for="title">Номер по порядку</label>
-              <input type="number" id="number" matInput [(ngModel)]="state.orderNumber">
-            </mat-form-field>
-          </div>
-          <div class="card-prop">
-            <p>
-              Отображение статуса на доске
-            </p>
-            <mat-checkbox [(ngModel)]="state.isHidden" class="card-checkbox">
-              Скрыть
-            </mat-checkbox>
-          </div>
-          <div class="card-action">
-            <button matButton="filled" (click)="this.save(state)">
-              Сохранить
-            </button>
-          </div>
-        </div>
-      }
-    </mat-tab>
-    <mat-tab label="Типы задач">
-      @for(t of this.taskService.types; track $index){
-
-        <div class="card-row">
-          <p class="card-title">
-            {{t.name}}
-          </p>
-          <div class="card-prop">
-            <mat-form-field class="card-prop-width">
-              <label for="title">Название</label>
-              <input type="text" id="type_title" matInput [(ngModel)]="t.name">
-            </mat-form-field>
-          </div>
-          <div class="card-prop">
-            <mat-form-field class="card-prop-width">
-              <label for="title">Цвет</label>
-              <input type="text" id="type_title" matInput [(ngModel)]="t.color">
-            </mat-form-field>
-            <div class="card-color"
-                  [style]="'background-color:'+t.color">
-            </div>
-          </div>
-          <div class="card-action">
-            <button matButton="filled" (click)="this.saveType(t)">
-              Сохранить
-            </button>
-            <button matButton="outlined" (click)="this.delete(t)">
-              Удалить
-            </button>
-          </div>
-
-        </div>
-      }
-
-      <div class="card-action">
-        <button matButton="tonal" (click)="this.addType()">
-          Добавить
-        </button>
-      </div>
-    </mat-tab>
-
-
-  </mat-tab-group>
-
-  <!-- <mat-accordion>
-    <mat-expansion-panel hideToggle>
-      <mat-expansion-panel-header class="header">
-        <mat-panel-title> Статусы задач </mat-panel-title>
-        <mat-panel-description>
-          Здесь вы можете настроить отображение статусов задач.
-        </mat-panel-description>
-      </mat-expansion-panel-header>
-
-
-    </mat-expansion-panel>
-    <mat-expansion-panel (opened)="panelOpenState.set(true)" (closed)="panelOpenState.set(false)">
-      <mat-expansion-panel-header>
-        <mat-panel-title> Типы задач </mat-panel-title>
-        <mat-panel-description>
-          Настрока типов задач
-        </mat-panel-description>
-      </mat-expansion-panel-header>
-
-
-    </mat-expansion-panel>
-  </mat-accordion> -->
-
-  <div class="actions">
-    <button matButton="outlined" routerLink="/">
+    <a class="back-link" routerLink="/">
       <mat-icon>arrow_back</mat-icon>
-      Назад
-    </button>
-  </div>
+      <span>board</span>
+    </a>
+  </header>
 
+  <mat-tab-group class="settings-tabs" animationDuration="0ms">
+    <mat-tab label="Исполнители">
+      <div class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">executors</div>
+            <div class="panel-title">Исполнители</div>
+          </div>
+          <button matButton="tonal" type="button" (click)="addEx()">
+            <mat-icon>add</mat-icon>
+            Добавить
+          </button>
+        </div>
+
+        <div class="rows">
+          @for (executor of taskService.executors; track $index) {
+            <div class="settings-row">
+              <div class="settings-row__meta">
+                <span class="row-index">#{{ executor.id || 'new' }}</span>
+                <span class="muted">{{ executor.updateAt | date: 'dd.MM.yyyy' }}</span>
+              </div>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+                <mat-label>Имя исполнителя</mat-label>
+                <input type="text" matInput [(ngModel)]="executor.name" />
+              </mat-form-field>
+
+              <button matButton="outlined" type="button" (click)="saveEx(executor)">
+                Сохранить
+              </button>
+            </div>
+          } @empty {
+            <div class="empty-state">[ no executors ]</div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Статусы задач">
+      <div class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">workflow</div>
+            <div class="panel-title">Статусы задач</div>
+          </div>
+        </div>
+
+        <div class="rows">
+          @for (state of taskService.statuses; track $index) {
+            <div class="settings-row settings-row--status">
+              <div class="settings-row__meta">
+                <span class="row-index">#{{ state.id }}</span>
+                <span class="row-title">{{ state.name }}</span>
+              </div>
+
+              <div class="settings-row__fields">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+                  <mat-label>Название</mat-label>
+                  <input type="text" matInput [(ngModel)]="state.name" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-order">
+                  <mat-label>Порядок</mat-label>
+                  <input type="number" matInput [(ngModel)]="state.orderNumber" />
+                </mat-form-field>
+
+                <mat-checkbox [(ngModel)]="state.isHidden">Скрыть на доске</mat-checkbox>
+              </div>
+
+              <button matButton="outlined" type="button" (click)="save(state)">
+                Сохранить
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Типы задач">
+      <div class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">taxonomy</div>
+            <div class="panel-title">Типы задач</div>
+          </div>
+          <button matButton="tonal" type="button" (click)="addType()">
+            <mat-icon>add</mat-icon>
+            Добавить
+          </button>
+        </div>
+
+        <div class="rows">
+          @for (type of taskService.types; track $index) {
+            <div class="settings-row">
+              <div class="settings-row__meta">
+                <span class="row-index">#{{ type.id || 'new' }}</span>
+                <span class="color-swatch" [style.background]="type.color"></span>
+                <span class="muted">{{ type.name }}</span>
+              </div>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+                <mat-label>Название</mat-label>
+                <input type="text" matInput [(ngModel)]="type.name" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-color">
+                <mat-label>Цвет</mat-label>
+                <input type="text" matInput [(ngModel)]="type.color" />
+              </mat-form-field>
+
+              <div class="settings-row__actions">
+                <button matButton="outlined" type="button" (click)="saveType(type)">
+                  Сохранить
+                </button>
+                <button
+                  matButton="outlined"
+                  type="button"
+                  class="danger-button"
+                  (click)="delete(type)"
+                >
+                  Удалить
+                </button>
+              </div>
+            </div>
+          } @empty {
+            <div class="empty-state">[ no types ]</div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 </div>

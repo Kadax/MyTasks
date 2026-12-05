@@ -1,26 +1,59 @@
-<!-- <app-kanban-board></app-kanban-board> -->
-<div class="full-h">
-    <div class="header">
-      <h1>Мои задачи</h1>
+<div class="app-shell" [class.app-shell--auth]="isAuthPage()">
+  @if (!isAuthPage()) {
+    <header class="topbar">
+      <a class="brand" routerLink="/" aria-label="Перейти на доску задач">
+        <span class="brand__prompt">$</span>
+        <span class="brand__name">mytask</span>
+      </a>
 
-      <div class="settings">
-        @if (this.authService.isLogin){
-          <button matMiniFab (click)="this.toggleDarkMode()">
-            <mat-icon>dark_mode</mat-icon>
-          </button>
-        }
-        @if (this.authService.isLogin){
-          <button matMiniFab routerLink="changepass">
+      <nav class="topbar__nav" aria-label="Навигация">
+        @if (authService.isLogin) {
+          <a
+            class="cmd-link"
+            routerLink="reports"
+            routerLinkActive="is-active"
+          >
+            <mat-icon>bar_chart</mat-icon>
+            <span class="cmd-link__label">reports</span>
+          </a>
+
+          <a
+            class="cmd-link"
+            routerLink="changepass"
+            routerLinkActive="is-active"
+          >
             <mat-icon>manage_accounts</mat-icon>
-          </button>
+            <span class="cmd-link__label">password</span>
+          </a>
         }
-        @if (this.authService.isAdmin()) {
-          <button  matMiniFab routerLink="settings">
-            <mat-icon>settings</mat-icon>
-          </button>
-        }
-      </div>
-    </div>
-    <router-outlet></router-outlet>
-</div>
 
+        @if (authService.isAdmin()) {
+          <a
+            class="cmd-link"
+            routerLink="settings"
+            routerLinkActive="is-active"
+          >
+            <mat-icon>settings</mat-icon>
+            <span class="cmd-link__label">settings</span>
+          </a>
+        }
+
+        @if (authService.isLogin) {
+          <button
+            type="button"
+            class="cmd-link"
+            (click)="toggleDarkMode()"
+            [attr.aria-label]="isLightMode() ? 'Включить тёмную тему' : 'Включить светлую тему'"
+          >
+            <mat-icon>{{ isLightMode() ? 'dark_mode' : 'light_mode' }}</mat-icon>
+            <span class="cmd-link__label">{{ isLightMode() ? 'dark' : 'light' }}</span>
+          </button>
+        }
+      </nav>
+    </header>
+  }
+
+  <main class="app-main" [class.app-main--auth]="isAuthPage()">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,31 +1,60 @@
-<form  class="auth-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-  <h2>Вход в систему</h2>
+<section class="auth-page">
+  <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <div class="auth-form__bar">
+      <span class="auth-form__prompt">$</span>
+      <span>auth --sign-in</span>
+      <span class="auth-form__status">●</span>
+    </div>
 
-  <mat-form-field appearance="fill">
-    <mat-label>Электронная почта</mat-label>
-    <input matInput formControlName="email" placeholder="example@mail.com" />
-    @if (loginForm.hasError('email') && !loginForm.hasError('required')) {
-      <mat-error>Please enter a valid email address</mat-error>
-    }
-  </mat-form-field>
+    <div class="auth-form__body">
+      <div>
+        <h2 class="auth-form__title">Вход в систему</h2>
+        <p class="auth-form__hint">// введите учётные данные</p>
+      </div>
 
-  <mat-form-field appearance="fill">
-    <mat-label>Пароль</mat-label>
-    <input matInput type="password" formControlName="password" placeholder="Ваш пароль" />
-    @if (loginForm.hasError('password') && !loginForm.hasError('required')) {
-      <mat-error>
-        Пароль обязателен
-      </mat-error>
-    }
-  </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+        <mat-label>Электронная почта</mat-label>
+        <input
+          matInput
+          formControlName="email"
+          placeholder="example@mail.com"
+          autocomplete="email"
+        />
+        @if (loginForm.get('email')?.hasError('email') && !loginForm.get('email')?.hasError('required')) {
+          <mat-error>Введите корректный адрес</mat-error>
+        }
+      </mat-form-field>
 
-  <mat-checkbox formControlName="rememberMe">Запомнить меня</mat-checkbox>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+        <mat-label>Пароль</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          placeholder="Ваш пароль"
+          autocomplete="current-password"
+        />
+        @if (loginForm.get('password')?.hasError('required')) {
+          <mat-error>Пароль обязателен</mat-error>
+        }
+      </mat-form-field>
 
-  @if (error){
-    <div class="error-message">{{ error }}</div>
-  }
+      <mat-checkbox formControlName="rememberMe">Запомнить меня</mat-checkbox>
 
-  <button matButton="outlined" [disabled]="loading || loginForm.invalid" type="submit" >
-    {{ loading ? 'Вход...' : 'Войти' }}
-  </button>
-</form>
+      @if (error) {
+        <div class="error-message" role="alert">[error] {{ error }}</div>
+      }
+
+      <button
+        matButton="filled"
+        class="auth-form__submit"
+        [disabled]="loading || loginForm.invalid"
+        type="submit"
+      >
+        {{ loading ? '[ entering... ]' : '[ войти ]' }}
+      </button>
+
+      <div class="auth-form__footer">mytask // secure shell</div>
+    </div>
+  </form>
+</section>

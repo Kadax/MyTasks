@@ -1,0 +1,230 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <div class="page-kicker">analytics</div>
+      <h1 class="page-title">reports</h1>
+    </div>
+
+    <a class="back-link" routerLink="/">
+      <mat-icon>arrow_back</mat-icon>
+      <span>board</span>
+    </a>
+  </header>
+
+  <form class="panel report-filter" [formGroup]="filterForm" (ngSubmit)="loadReport()">
+    <div class="filter-grid">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+        <mat-label>Период с</mat-label>
+        <input
+          matInput
+          [matDatepicker]="startPicker"
+          formControlName="periodStart"
+          [max]="maxDate"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+        <mat-datepicker #startPicker></mat-datepicker>
+        @if (filterForm.controls.periodStart.hasError('required')) {
+          <mat-error>Укажите начало периода</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+        <mat-label>Период по</mat-label>
+        <input
+          matInput
+          [matDatepicker]="endPicker"
+          formControlName="periodEnd"
+          [min]="filterForm.controls.periodStart.value"
+          [max]="maxDate"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+        <mat-datepicker #endPicker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+        <mat-label>Закреплённые</mat-label>
+        <mat-select formControlName="fixed">
+          <mat-option value="all">Все задачи</mat-option>
+          <mat-option value="fixed">Только закреплённые</mat-option>
+          <mat-option value="regular">Только обычные</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="filter-check">
+        <mat-checkbox formControlName="includeArchived">Включая архивные</mat-checkbox>
+      </div>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full filter-span-2">
+        <mat-label>Статусы</mat-label>
+        <mat-select formControlName="statusIds" multiple>
+          @for (status of taskService.statuses; track status.id) {
+            <mat-option [value]="status.id">
+              {{ status.name }}{{ status.isHidden ? ' (hidden)' : '' }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-hint>Пусто — все статусы</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full filter-span-2">
+        <mat-label>Типы задач</mat-label>
+        <mat-select formControlName="typeIds" multiple>
+          @for (type of taskService.types; track type.id) {
+            <mat-option [value]="type.id">{{ type.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Пусто — все типы</mat-hint>
+      </mat-form-field>
+    </div>
+
+    @if (filterForm.hasError('periodRange')) {
+      <div class="report-message report-message--error" role="alert">
+        [error] Конец периода должен быть не раньше начала
+      </div>
+    }
+
+    <div class="filter-actions">
+      <button matButton="outlined" type="button" (click)="resetFilters()">Сбросить</button>
+      <button matButton="filled" type="submit" [disabled]="loading || filterForm.invalid">
+        {{ loading ? '[ loading... ]' : '[ сформировать ]' }}
+      </button>
+    </div>
+  </form>
+
+  @if (errorMessage) {
+    <div class="report-message report-message--error" role="alert">[error] {{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="empty-state">[ loading report... ]</div>
+  } @else if (hasLoaded && !errorMessage) {
+    <section class="report-summary" aria-label="Сводка отчёта">
+      <div class="report-summary__item">
+        <span>tasks</span>
+        <strong>{{ rows.length }}</strong>
+      </div>
+      <div class="report-summary__item">
+        <span>time</span>
+        <strong>{{ formatMinutes(totalMinutes) }}</strong>
+      </div>
+      <div class="report-summary__item">
+        <span>busiest day</span>
+        <strong>{{ busiestDayLabel }}</strong>
+      </div>
+    </section>
+
+    <section class="panel chart-panel" aria-labelledby="chart-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">timeline</div>
+          <div class="panel-title" id="chart-title">time by day</div>
+        </div>
+        <div class="chart-total">{{ formatMinutes(totalMinutes) }}</div>
+      </div>
+
+      @if (dailyTotals.length) {
+        <div class="chart-scroll" tabindex="0" role="region" aria-label="График затраченного времени по дням">
+          <div class="chart">
+            <div class="chart__scale" aria-hidden="true">
+              <span>{{ axisMaxLabel }}</span>
+              <span>{{ axisMidLabel }}</span>
+              <span>0</span>
+            </div>
+
+            <div
+              class="chart__plot"
+              role="img"
+              [attr.aria-label]="'Затрачено времени по дням: ' + formatMinutes(totalMinutes)"
+            >
+              <div class="chart__grid" aria-hidden="true"></div>
+              @for (day of dailyTotals; track day.key) {
+                <div
+                  class="chart__column"
+                  [attr.title]="day.fullLabel + ' — ' + formatMinutes(day.minutes)"
+                >
+                  <div class="chart__bar-area">
+                    @if (day.minutes > 0) {
+                      <span class="chart__value" [style.bottom.%]="day.height">
+                        {{ formatHours(day.minutes) }}
+                      </span>
+                    }
+                    <div
+                      class="chart__bar"
+                      [class.chart__bar--zero]="day.minutes === 0"
+                      [style.height.%]="day.height"
+                      [attr.aria-label]="day.fullLabel + ': ' + formatMinutes(day.minutes)"
+                    ></div>
+                  </div>
+                  <span class="chart__label">{{ day.label }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (totalMinutes === 0) {
+          <div class="empty-state">[ no time tracked for period ]</div>
+        }
+      } @else {
+        <div class="empty-state">[ no period selected ]</div>
+      }
+    </section>
+
+    <section class="report-results" aria-labelledby="results-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">tasks</div>
+          <div class="panel-title" id="results-title">Результаты</div>
+        </div>
+        <div class="muted">{{ rows.length }} задач</div>
+      </div>
+
+      <div class="report-list">
+        @for (row of rows; track row.task.id) {
+          <article class="report-row">
+            <div class="report-row__main">
+              <div class="report-row__title">
+                <span class="report-row__id">#{{ row.task.id }}</span>
+                <h3>{{ row.task.title }}</h3>
+              </div>
+              <span class="report-row__time">{{ formatMinutes(row.totalMinutes) }}</span>
+            </div>
+
+            <div class="report-row__meta">
+              <span class="report-row__type" [style.--type-color]="typeColor(row.task)">
+                {{ typeName(row.task) }}
+              </span>
+              <span>status: {{ statusName(row.task.statusId) }}</span>
+              <span>executor: {{ executorName(row.task) }}</span>
+              <span>planned: {{ formatMinutes(row.task.plannedTime ?? 0) }}</span>
+              @if (row.task.deadline) {
+                <span>deadline: {{ row.task.deadline | date: 'dd.MM.yyyy' }}</span>
+              }
+              @if (row.task.isFixed) {
+                <span>pinned</span>
+              }
+            </div>
+
+            @if (row.timeSpents.length) {
+              <details class="report-row__entries">
+                <summary>{{ row.timeSpents.length }} entries</summary>
+                <ul>
+                  @for (entry of row.timeSpents; track trackEntry($index, entry)) {
+                    <li>
+                      <span>{{ formatEntryDate(entry.date) }}</span>
+                      <span>{{ formatMinutes(entry.timeSpent) }}</span>
+                    </li>
+                  }
+                </ul>
+              </details>
+            } @else {
+              <span class="report-row__empty">[ no time entries ]</span>
+            }
+          </article>
+        } @empty {
+          <div class="empty-state">[ no tasks match the filter ]</div>
+        }
+      </div>
+    </section>
+  }
+</div>

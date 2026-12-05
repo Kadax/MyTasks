@@ -1,33 +1,123 @@
-.header{
-  width: 100%;
+:host {
+  display: block;
+  height: 100%;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg);
+}
+
+.app-shell--auth {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.topbar {
   display: flex;
-
-  border-bottom: 1px gray solid;
-  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.1);
-
-
-  h1 {
-    width: calc(100% - 50px);
-    text-align: center;
-  }
-
-  .settings{
-    margin: 5px;
-    font-size: x-large;
-    display: flex;
-
-    button{
-      width: 50px;
-      height: 50px;
-      background-color: unset;
-      box-shadow: unset;
-    }
-  }
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.full-h{
-
-    height: 100%;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
+.brand:hover {
+  color: var(--accent);
+}
 
+.brand__prompt {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.brand__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cmd-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.cmd-link:hover,
+.cmd-link.is-active {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.cmd-link.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cmd-link .mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+  line-height: 17px;
+}
+
+.app-main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-main--auth {
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 10px;
+  }
+
+  .cmd-link {
+    width: 32px;
+    padding: 0;
+  }
+
+  .cmd-link__label {
+    display: none;
+  }
+}

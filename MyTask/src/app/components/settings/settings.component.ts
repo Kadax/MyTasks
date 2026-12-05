@@ -1,21 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckbox, MatCheckboxModule } from '@angular/material/checkbox';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import {MatExpansionModule} from '@angular/material/expansion';
-import { TaskService } from '../../services/task.service';
-import { Status, TypeTask } from '../../models/task.model';
-import { RouterLinkWithHref } from '@angular/router';
-import {MatTabsModule} from '@angular/material/tabs';
-import {MatListModule} from '@angular/material/list';
+import { MatTabsModule } from '@angular/material/tabs';
+import { RouterLink } from '@angular/router';
 import { Executor } from '../../models/Executor';
+import { Status, TypeTask } from '../../models/task.model';
+import { TaskService } from '../../services/task.service';
 
 @Component({
   selector: 'app-settings',
@@ -23,95 +18,69 @@ import { Executor } from '../../models/Executor';
   styleUrls: ['./settings.component.scss'],
   imports: [
     CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    FormsModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatCheckbox,
-    MatCheckboxModule,
-    MatExpansionModule,
-    RouterLinkWithHref,
     MatTabsModule,
-    MatListModule
-  ]
+    RouterLink,
+  ],
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent {
+  constructor(public taskService: TaskService) {}
 
-  constructor(
-    public taskService: TaskService,
-    private cdr: ChangeDetectorRef
-  ) {
-
-  }
-
-  readonly panelOpenState = signal(false);
-
-  ngOnInit() {
-
-  }
-
-  save(state: Status) {
-    this.taskService.SaveStatus(state).subscribe(
-      (data)=>{
+  save(state: Status): void {
+    this.taskService.SaveStatus(state).subscribe({
+      next: (data) => {
         state.id = data.id;
       },
-      (error)=>{
-        console.log(error);
-      }
-    )
+      error: (error) => {
+        console.error('Не удалось сохранить статус', error);
+      },
+    });
   }
 
-
-  saveType(type: TypeTask) {
-    this.taskService.SaveTypeTask(type).subscribe(
-      (data)=>{
+  saveType(type: TypeTask): void {
+    this.taskService.SaveTypeTask(type).subscribe({
+      next: (data) => {
         type.id = data.id;
       },
-      (error)=>{
-        console.log(error);
-      }
-    )
-  }
-
-  saveEx(ex: Executor){
-    this.taskService.SaveEx(ex).subscribe(
-      (data)=>{
-        ex.id = data.id;
+      error: (error) => {
+        console.error('Не удалось сохранить тип задачи', error);
       },
-      (error)=>{
-        console.log(error);
-      }
-    )
+    });
   }
 
-  addEx(){
+  saveEx(executor: Executor): void {
+    this.taskService.SaveEx(executor).subscribe({
+      next: (data) => {
+        executor.id = data.id;
+      },
+      error: (error) => {
+        console.error('Не удалось сохранить исполнителя', error);
+      },
+    });
+  }
+
+  addEx(): void {
     this.taskService.AddEx();
   }
 
-
-  addType(){
+  addType(): void {
     this.taskService.AddTypeTask();
   }
 
-  delete(type: TypeTask){
-    if(type.id != 0){
-      this.taskService.deleteTypeTask(type.id).subscribe(
-        (data)=>{
-
+  delete(type: TypeTask): void {
+    if (type.id !== 0) {
+      this.taskService.deleteTypeTask(type.id).subscribe({
+        error: (error) => {
+          console.error('Не удалось удалить тип задачи', error);
         },
-        (error)=>{
-          alert(error.error);
-        }
-      )
+      });
     }
 
-    this.taskService.types = this.taskService.types.filter(i=>i.id != type.id);
+    this.taskService.types = this.taskService.types.filter((item) => item.id !== type.id);
   }
-
-
-
 }

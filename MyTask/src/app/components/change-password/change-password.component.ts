@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLinkWithHref } from '@angular/router';
+import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,7 +21,7 @@ import { ChangePassDTO } from '../../models/ChangePassDTO';
     MatFormFieldModule,
     FormsModule,
     ReactiveFormsModule,
-    RouterLinkWithHref
+    RouterLink
   ]
 })
 export class ChangePasswordComponent implements OnInit {

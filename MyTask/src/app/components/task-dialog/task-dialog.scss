@@ -1,25 +1,79 @@
-@use '@angular/material' as mat;
-
-// Customize the entire app. Change :root to your selector if you want to scope the styles.
-:root {
-  @include mat.dialog-overrides((
-    container-color: orange,
-    subhead-color: red,
-  ));
+:host {
+  display: block;
 }
 
-.form-width-full{
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dialog-title__prompt {
+  color: var(--accent);
+}
+
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 14px;
+}
+
+.field-full {
   width: 100%;
 }
 
-.deadline-time{
-  margin-bottom: 15px;
-  display: flex;
-
-  .deadline{
-    margin-right: 20px;
-
-  }
-
+.dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
+.dialog-checkbox {
+  margin: 2px 0 8px;
+}
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.dialog-actions__left,
+.dialog-actions__right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dialog-actions__right {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .dialog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .dialog-actions__left,
+  .dialog-actions__right {
+    width: 100%;
+  }
+
+  .dialog-actions button {
+    flex: 1 1 0;
+  }
+}

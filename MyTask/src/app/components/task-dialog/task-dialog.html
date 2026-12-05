@@ -1,74 +1,85 @@
-<h2 mat-dialog-title>Редактирование задачи</h2>
+<h2 mat-dialog-title class="dialog-title">
+  <span class="dialog-title__prompt">$</span>
+  <span>{{ data.id === 0 ? 'new task' : 'task #' + data.id }}</span>
+</h2>
 
-<mat-dialog-content>
-  <div>
-    <mat-form-field class="form-width-full">
-      <label for="title">Название</label>
-      <input type="text" id="title" matInput [(ngModel)]="this.data.title">
-    </mat-form-field>
-  </div>
-  <div>
-    <mat-form-field class="form-width-full">
-      <label for="description">Описание</label>
-      <textarea id="description" matInput [(ngModel)]="this.data.description"></textarea>
-    </mat-form-field>
-  </div>
-  <div class="form-width-full deadline-time">
-    <mat-form-field class="deadline">
-      <label for="title">Окончание</label>
-      <input matInput [matDatepicker]="picker" [(ngModel)]="this.data.deadline">
+<mat-dialog-content class="dialog-content">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+    <mat-label>Название</mat-label>
+    <input id="task-title" type="text" matInput [(ngModel)]="data.title" autocomplete="off" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+    <mat-label>Описание</mat-label>
+    <textarea id="task-description" matInput rows="4" [(ngModel)]="data.description"></textarea>
+  </mat-form-field>
+
+  <div class="dialog-grid">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+      <mat-label>Окончание</mat-label>
+      <input id="task-deadline" matInput [matDatepicker]="picker" [(ngModel)]="data.deadline" />
       <mat-hint>DD.MM.YYYY</mat-hint>
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-      <mat-datepicker #picker ></mat-datepicker>
+      <mat-datepicker #picker></mat-datepicker>
     </mat-form-field>
-    <mat-form-field class="planedTime">
-      <label for="title">Планововые Т/З, час</label>
-      <input type="number" id="Planned time" matInput [(ngModel)]="this.planed">
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+      <mat-label>Плановые Т/З, ч</mat-label>
+      <input id="task-planned" type="number" min="0" step="0.5" matInput [(ngModel)]="planed" />
     </mat-form-field>
-  </div>
-  <div>
-    <mat-form-field class="form-width-full">
-      <label for="status">Статус</label>
-      <mat-select id="status" [(ngModel)]="this.data.statusId">
-        @for (item of this.taskService.statuses; track $index) {
-          <mat-option [value]="item.id">{{item.name}}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-  </div>
-  <div>
-    <mat-form-field class="form-width-full">
-      <label for="types">Тип</label>
-      <mat-select id="type" [(ngModel)]="this.data.taskTypesId">
-        @for (item of this.taskService.types; track $index) {
-          <mat-option [value]="item.id">{{item.name}}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-  </div>
-  <div>
-      <mat-checkbox [(ngModel)]="this.data.isFixed">
-        Закреплена
-      </mat-checkbox>
   </div>
 
+  <div class="dialog-grid">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+      <mat-label>Статус</mat-label>
+      <mat-select id="task-status" [(ngModel)]="data.statusId">
+        @for (item of taskService.statuses; track item.id) {
+          <mat-option [value]="item.id">{{ item.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+      <mat-label>Тип</mat-label>
+      <mat-select id="task-type" [(ngModel)]="data.taskTypesId">
+        @for (item of taskService.types; track item.id) {
+          <mat-option [value]="item.id">{{ item.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-checkbox [(ngModel)]="data.isFixed" class="dialog-checkbox">
+    Закреплена
+  </mat-checkbox>
 </mat-dialog-content>
 
-<mat-dialog-actions>
-  <button matButton="outlined" (click)="this.delete(false)" [hidden]="this.data.id==0">
-    <mat-icon>
-      delete
-    </mat-icon>
-    Удалить
-  </button>
+<mat-dialog-actions class="dialog-actions">
+  <div class="dialog-actions__left">
+    <button
+      matButton="outlined"
+      type="button"
+      class="danger-button"
+      (click)="delete(false)"
+      [hidden]="data.id === 0"
+    >
+      <mat-icon>delete</mat-icon>
+      Удалить
+    </button>
 
-  <button matButton="outlined" (click)="this.delete(true)" [hidden]="this.data.id==0">
-    <mat-icon>
-      archive
-    </mat-icon>
-    Архивировать
-  </button>
+    <button
+      matButton="outlined"
+      type="button"
+      (click)="delete(true)"
+      [hidden]="data.id === 0"
+    >
+      <mat-icon>archive</mat-icon>
+      Архивировать
+    </button>
+  </div>
 
-  <button matButton="outlined" (click)="cancel()">Отмена</button>
-  <button matButton="filled" color="primary" (click)="save()">Сохранить</button>
+  <div class="dialog-actions__right">
+    <button matButton="outlined" type="button" (click)="cancel()">Отмена</button>
+    <button matButton="filled" type="button" (click)="save()">Сохранить</button>
+  </div>
 </mat-dialog-actions>

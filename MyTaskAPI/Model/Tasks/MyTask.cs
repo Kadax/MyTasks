@@ -36,6 +36,7 @@ namespace MyTaskAPI.Model.Tasks
         public int totalTime { set; get; } = 0;
 
         public int? taskTypesId { set; get; }
+
         [ForeignKey("taskTypesId")]
         public virtual TypeTask? TypeTask { set; get; }
 

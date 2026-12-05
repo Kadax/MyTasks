@@ -1,53 +1,100 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { KanbanBoardComponent } from "./components/kanban-board/kanban-board";
 import { CommonModule } from '@angular/common';
-import { Router, RouterOutlet, RouterLinkWithHref } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { AuthService } from './services/auth.service';
-import { error } from 'console';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-
-
-
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     MatIconModule,
-    MatButtonModule,
-    RouterOutlet, RouterLinkWithHref],
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+  ],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
-export class App implements OnInit{
+export class App implements OnInit {
   protected readonly title = signal('MyTask');
-  private router = inject(Router);
 
+  private readonly router = inject(Router);
+  private readonly themeKey = 'mytask-theme';
 
-  constructor(public authService: AuthService){
-  }
+  readonly isAuthPage = signal(false);
+  readonly isLightMode = signal(false);
+
+  constructor(public authService: AuthService) {}
 
   ngOnInit(): void {
+    this.restoreTheme();
+
+    this.isAuthPage.set(this.router.url.startsWith('/auth'));
+
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.isAuthPage.set(event.urlAfterRedirects.startsWith('/auth'));
+      });
+
     this.checkLogIn();
   }
 
-  toggleDarkMode() {
-    document.body.classList.toggle('dark-mode');
-  }
+  toggleDarkMode(): void {
+    const light = !this.isLightMode();
+    this.isLightMode.set(light);
 
-  checkLogIn(){
-    this.authService.CheckLogin().subscribe(
-      data=>{
-        this.router.navigate(['/']);
-      },
-      error=>{
-        this.router.navigate(['/auth']);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('light-mode', light);
+    }
+
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(this.themeKey, light ? 'light' : 'dark');
       }
-    )
+    } catch {
+      // Storage can be unavailable in private mode; the theme still works for this session.
+    }
   }
 
+  checkLogIn(): void {
+    this.authService.CheckLogin().subscribe({
+      next: () => {
+        if (this.router.url.startsWith('/auth')) {
+          this.router.navigate(['/']);
+        }
+      },
+      error: () => {
+        this.router.navigate(['/auth']);
+      },
+    });
+  }
 
+  private restoreTheme(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
 
+    let saved: string | null = null;
 
+    try {
+      if (typeof localStorage !== 'undefined') {
+        saved = localStorage.getItem(this.themeKey);
+      }
+    } catch {
+      saved = null;
+    }
 
+    const light = saved === 'light';
+    this.isLightMode.set(light);
+    document.documentElement.classList.toggle('light-mode', light);
+  }
 }
