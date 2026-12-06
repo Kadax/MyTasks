@@ -1,0 +1,134 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <div class="page-kicker">templates / {{ isEdit ? 'edit' : 'new' }}</div>
+      <h1 class="page-title">
+        {{ isEdit ? 'Редактирование шаблона' : 'Новый шаблон задачи' }}
+      </h1>
+    </div>
+
+    <a class="back-link" routerLink="/templates">
+      <mat-icon>arrow_back</mat-icon>
+      <span>к списку</span>
+    </a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="editor-message editor-message--error" role="alert">[error] {{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="empty-state">[ loading template... ]</div>
+  } @else {
+    <form class="panel editor-panel" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="editor-section">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">main</div>
+            <div class="panel-title">Основное</div>
+          </div>
+          @if (isEdit) {
+            <div class="muted">#{{ templateId }}</div>
+          }
+        </div>
+
+        <div class="editor-grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-span-2">
+            <mat-label>Заголовок</mat-label>
+            <input matInput formControlName="title" maxlength="200" autocomplete="off" />
+            @if (form.controls.title.hasError('required') && form.controls.title.touched) {
+              <mat-error>Укажите заголовок</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-span-2">
+            <mat-label>Описание</mat-label>
+            <textarea matInput formControlName="description" rows="3"></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Статус</mat-label>
+            <mat-select formControlName="statusId">
+              @for (status of taskService.statuses; track status.id) {
+                <mat-option [value]="status.id">
+                  {{ status.name }}{{ status.isHidden ? ' (hidden)' : '' }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (form.controls.statusId.hasError('required') && form.controls.statusId.touched) {
+              <mat-error>Выберите статус</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Тип задачи</mat-label>
+            <mat-select formControlName="taskTypesId">
+              <mat-option [value]="null">—</mat-option>
+              @for (type of taskService.types; track type.id) {
+                <mat-option [value]="type.id">{{ type.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-span-2">
+            <mat-label>Исполнитель</mat-label>
+            <mat-select formControlName="executorId">
+              <mat-option [value]="null">—</mat-option>
+              @for (executor of taskService.executors; track executor.id) {
+                <mat-option [value]="executor.id">{{ executor.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="editor-section">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">planning</div>
+            <div class="panel-title">Планирование</div>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Плановое время, мин</mat-label>
+            <input matInput type="number" min="0" formControlName="plannedTime" />
+            @if (form.controls.plannedTime.hasError('min')) {
+              <mat-error>Значение не может быть отрицательным</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Срок, дней</mat-label>
+            <input matInput type="number" min="0" formControlName="deadlineDays" />
+            @if (form.controls.deadlineDays.hasError('min')) {
+              <mat-error>Значение не может быть отрицательным</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Повтор, дней</mat-label>
+            <input matInput type="number" min="0" formControlName="recurrenceInterva" />
+            @if (form.controls.recurrenceInterva.hasError('min')) {
+              <mat-error>Значение не может быть отрицательным</mat-error>
+            }
+            <mat-hint>0 — без повтора</mat-hint>
+          </mat-form-field>
+
+          <div class="editor-flags">
+            <mat-checkbox formControlName="isFixed">Закреплённый</mat-checkbox>
+            <mat-checkbox formControlName="isArchive">В архиве</mat-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <a class="back-link" routerLink="/templates">Отмена</a>
+        <button matButton="filled" type="submit" [disabled]="saving">
+          {{ saving ? '[ saving... ]' : isEdit ? '[ сохранить ]' : '[ создать ]' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

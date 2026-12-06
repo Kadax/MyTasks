@@ -1,0 +1,146 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <div class="page-kicker">templates</div>
+      <h1 class="page-title">task templates</h1>
+    </div>
+
+    <div class="page-actions">
+      <a class="back-link" routerLink="/">
+        <mat-icon>arrow_back</mat-icon>
+        <span>board</span>
+      </a>
+      <a class="back-link back-link--accent" routerLink="/templates/new">
+        <mat-icon>add</mat-icon>
+        <span>новый</span>
+      </a>
+    </div>
+  </header>
+
+  <form class="panel filter-panel" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <div class="filter-grid">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+        <mat-label>Статус</mat-label>
+        <mat-select formControlName="statusId" (selectionChange)="applyFilters()">
+          <mat-option value="all">Все статусы</mat-option>
+          @for (status of taskService.statuses; track status.id) {
+            <mat-option [value]="status.id">
+              {{ status.name }}{{ status.isHidden ? ' (hidden)' : '' }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-full">
+        <mat-label>Закреплённые</mat-label>
+        <mat-select formControlName="fixed" (selectionChange)="applyFilters()">
+          <mat-option value="all">Все шаблоны</mat-option>
+          <mat-option value="fixed">Только закреплённые</mat-option>
+          <mat-option value="regular">Только обычные</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="filter-check">
+        <mat-checkbox formControlName="includeArchived" (change)="loadTemplates()">
+          Включая архивные
+        </mat-checkbox>
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <button matButton="outlined" type="button" (click)="resetFilters()">Сбросить</button>
+      <button matButton="filled" type="submit" [disabled]="loading">
+        {{ loading ? '[ loading... ]' : '[ применить ]' }}
+      </button>
+    </div>
+  </form>
+
+  @if (errorMessage) {
+    <div class="report-message report-message--error" role="alert">[error] {{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="empty-state">[ loading templates... ]</div>
+  } @else if (templates.length === 0) {
+    <div class="empty-state">[ no templates match the filter ]</div>
+  } @else {
+    <section class="panel template-list" aria-labelledby="templates-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">catalog</div>
+          <div class="panel-title" id="templates-title">Шаблоны</div>
+        </div>
+        <div class="muted">{{ templates.length }} шт.</div>
+      </div>
+
+      <div class="table-scroll">
+        <table mat-table [dataSource]="templates">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>#</th>
+            <td mat-cell *matCellDef="let template">{{ template.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef>Заголовок</th>
+            <td mat-cell *matCellDef="let template">
+              <span class="template-title">{{ template.title }}</span>
+              @if (template.description) {
+                <span class="template-description">{{ template.description }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Статус</th>
+            <td mat-cell *matCellDef="let template">{{ statusName(template.statusId) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Тип</th>
+            <td mat-cell *matCellDef="let template">
+              <span class="type-badge" [style.--type-color]="typeColor(template)">
+                {{ typeName(template) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="executor">
+            <th mat-header-cell *matHeaderCellDef>Исполнитель</th>
+            <td mat-cell *matCellDef="let template">{{ executorName(template) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="plannedTime">
+            <th mat-header-cell *matHeaderCellDef>План</th>
+            <td mat-cell *matCellDef="let template">{{ formatMinutes(template.plannedTime) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="recurrence">
+            <th mat-header-cell *matHeaderCellDef>Повтор</th>
+            <td mat-cell *matCellDef="let template">
+              {{ template.recurrenceInterva ? template.recurrenceInterva + ' дн.' : '—' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let template" class="cell-actions">
+              @if (template.isArchive) {
+                <span class="archive-badge">archived</span>
+              }
+              <a
+                class="icon-button"
+                [routerLink]="['/templates', template.id, 'edit']"
+                [attr.aria-label]="'Редактировать шаблон ' + template.title"
+              >
+                <mat-icon>edit</mat-icon>
+              </a>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let template; columns: displayedColumns"></tr>
+        </table>
+      </div>
+    </section>
+  }
+</div>

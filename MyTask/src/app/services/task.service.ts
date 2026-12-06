@@ -7,6 +7,7 @@ import { AppSettings } from '../../app.settings';
 import { Executor } from '../models/Executor';
 import { ReportFilterDTO } from '../models/ReportFilterDTO';
 import { TaskReportItemDTO } from '../models/TaskReportItemDTO';
+import { TaskTemplate } from '../models/TaskTemplate';
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
@@ -38,11 +39,14 @@ export class TaskService {
 
 
   GetListStatuses(){
-    this.http.get<Status[]>(AppSettings.env_vars.API_URL + 'TaskStatus').subscribe(
+    const req = this.http.get<Status[]>(AppSettings.env_vars.API_URL + 'TaskStatus');
+    req.subscribe(
       date=>{
         this.statuses = date;
       }
     );
+
+    return req;
   }
 
   SaveStatus(status: Status){
@@ -137,6 +141,27 @@ export class TaskService {
     return this.http.post<TaskReportItemDTO[]>(
       AppSettings.env_vars.API_URL + 'Reports',
       filter,
+    );
+  }
+
+  GetTemplates(includeArchived: boolean = false) {
+    return this.http.get<TaskTemplate[]>(
+      AppSettings.env_vars.API_URL + 'TaskTemplates' + (includeArchived ? '?includeArchived=true' : ''),
+    );
+  }
+
+  GetTemplate(id: number) {
+    return this.http.get<TaskTemplate>(AppSettings.env_vars.API_URL + 'TaskTemplates/' + id);
+  }
+
+  CreateTemplate(template: TaskTemplate) {
+    return this.http.post<TaskTemplate>(AppSettings.env_vars.API_URL + 'TaskTemplates', template);
+  }
+
+  UpdateTemplate(template: TaskTemplate) {
+    return this.http.put<TaskTemplate>(
+      AppSettings.env_vars.API_URL + 'TaskTemplates/' + template.id,
+      template,
     );
   }
 

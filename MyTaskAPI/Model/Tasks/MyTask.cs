@@ -40,6 +40,11 @@ namespace MyTaskAPI.Model.Tasks
         [ForeignKey("taskTypesId")]
         public virtual TypeTask? TypeTask { set; get; }
 
+
+
+        [ForeignKey("taskTemplateId")]
+        public virtual TaskTemplate? Template { set; get; }
+
         public bool? isFixed { set; get; }
 
 
