@@ -282,6 +282,9 @@ namespace MyTaskAPI.Migrations
                     b.Property<int>("statusId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("taskTemplateId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("taskTypesId")
                         .HasColumnType("integer");
 
@@ -304,6 +307,8 @@ namespace MyTaskAPI.Migrations
                     b.HasIndex("modifiedId");
 
                     b.HasIndex("statusId");
+
+                    b.HasIndex("taskTemplateId");
 
                     b.HasIndex("taskTypesId");
 
@@ -595,9 +600,15 @@ namespace MyTaskAPI.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MyTaskAPI.Model.Tasks.TaskTemplate", "Template")
+                        .WithMany("Tasks")
+                        .HasForeignKey("taskTemplateId");
+
                     b.HasOne("MyTaskAPI.Model.Tasks.TypeTask", "TypeTask")
                         .WithMany()
                         .HasForeignKey("taskTypesId");
+
+                    b.Navigation("Template");
 
                     b.Navigation("TypeTask");
 
@@ -664,6 +675,11 @@ namespace MyTaskAPI.Migrations
             modelBuilder.Entity("MyTaskAPI.Model.ApplicationUser", b =>
                 {
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("MyTaskAPI.Model.Tasks.TaskTemplate", b =>
+                {
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }

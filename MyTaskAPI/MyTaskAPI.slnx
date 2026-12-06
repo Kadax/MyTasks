@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="../MyTaskApp/MyTaskApp.csproj" />
+  <Project Path="../WorkerTasks/WorkerTasks.csproj" Id="c84b43a9-ca7c-40d1-a765-c027003c332f" />
   <Project Path="MyTaskAPI.csproj" />
 </Solution>

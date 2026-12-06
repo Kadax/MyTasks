@@ -31,9 +31,12 @@ namespace MyTaskAPI.Model.Tasks
         [ForeignKey("taskTypesId")]
         public virtual TypeTask? TypeTask { set; get; }
 
+        [InverseProperty("Template")]
+        public virtual ICollection<MyTask>? Tasks { get; set; }
+
         public bool? isFixed { set; get; }
 
-        public int RecurrenceInterva { set; get; }
+        public int RecurrenceInterval { set; get; }
 
         //[Required]
         public string? autorId { set; get; }
